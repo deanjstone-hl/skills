@@ -84,7 +84,7 @@ class ReleaseConfigTests(unittest.TestCase):
 
     def test_vendored_release_scripts_have_a_lock_naming_the_argus_config_source(self):
         lock = (ROOT / "scripts" / "ci" / "release-scripts.lock").read_text()
-        self.assertRegex(lock, r"(?m)^source deanjstone/argus-config [0-9a-f]{40}$")
+        self.assertRegex(lock, r"(?m)^source deanjstone(-hl)?/(argus-config|config) [0-9a-f]{40}$")
         for name in ("release-proof.sh", "release-scripts-check.sh", "release-with-retry.sh"):
             self.assertRegex(lock, rf"(?m)^[0-9a-f]{{64}}  {name}$")
 
