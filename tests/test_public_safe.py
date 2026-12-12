@@ -68,7 +68,13 @@ class WorkflowTests(unittest.TestCase):
             secrets = re.findall(r"secrets\.([A-Za-z0-9_]+)", code_of(path))
             self.assertEqual([s for s in secrets if s != "GITHUB_TOKEN"], [], path.name)
             workflow = yaml.safe_load(path.read_text())
-            self.assertEqual(workflow["permissions"], {"contents": "read"}, path.name)
+            # A job may read pull requests (the merged-PR lookup, argus-config#1788); nothing may write.
+            granted = dict(workflow.get("permissions") or {})
+            for job in workflow.get("jobs", {}).values():
+                granted.update(job.get("permissions") or {})
+            self.assertTrue(
+                set(granted.items()) <= {("contents", "read"), ("pull-requests", "read")}, path.name
+            )
 
     def test_no_workflow_needs_a_secrets_manager_token(self):
         # No workflow reads a private value, so none is given the Secrets Manager token.
