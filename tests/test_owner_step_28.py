@@ -152,6 +152,7 @@ class Fixture:
         (self.checkout / "scripts" / "owner-steps").mkdir(parents=True)
         shutil.copy(SCRIPT, self.checkout / "scripts" / "owner-steps" / "28.sh")
         shutil.copy(ROOT / "scripts" / "scrub-scan.sh", self.checkout / "scripts" / "scrub-scan.sh")
+        shutil.copy(ROOT / "scripts" / "public-safe.gitleaks.toml", self.checkout / "scripts" / "public-safe.gitleaks.toml")
         shutil.copy(ROOT / ".gitleaks.toml", self.checkout / ".gitleaks.toml")
         skill = self.checkout / "skills" / "syncthing-pair"
         skill.mkdir(parents=True)

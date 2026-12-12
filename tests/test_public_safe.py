@@ -45,8 +45,11 @@ class WorkflowTests(unittest.TestCase):
             code = code_of(path)
             self.assertNotRegex(code, r"self-hosted|homelab", path.name)
             runs_on = re.findall(r"(?m)^\s*runs-on:\s*(.+)$", code)
-            self.assertTrue(runs_on, path.name)
-            self.assertEqual({value.strip() for value in runs_on}, {"ubuntu-latest"}, path.name)
+            uses_workflow = re.findall(r"(?m)^\s*uses:\s*\./\.github/workflows/", code)
+            # A job that calls a local reusable workflow has no runs-on of its own; the called workflow does.
+            if not uses_workflow:
+                self.assertTrue(runs_on, path.name)
+            self.assertEqual({value.strip() for value in runs_on}, {"ubuntu-latest"} if runs_on else set(), path.name)
 
     def test_no_runner_selecting_variable_and_no_self_hosted_only_step(self):
         for path in WORKFLOWS:
