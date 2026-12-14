@@ -10,6 +10,7 @@ public repositories"; secrets are not passed to workflows started from forks.
 Any value that looks private is built at run time, so this file holds none.
 """
 
+import hashlib
 import re
 import shutil
 import subprocess
@@ -161,6 +162,23 @@ class ScrubScanTests(unittest.TestCase):
 
     def test_a_cloudflare_id_outside_the_lock_file_is_still_caught(self):
         self.assertEqual(self.scan(self.planted("other.json", '{"hash": "' + "ab" * 32 + '"}\n')).returncode, 1)
+
+    def test_a_sha256_checksum_in_a_stamp_is_not_a_generic_api_key(self):
+        directory = Path(tempfile.mkdtemp(prefix="skills-scrub-"))
+        self.addCleanup(shutil.rmtree, directory, True)
+        (directory / "stamps").mkdir()
+        digest = hashlib.sha256(b"password-input").hexdigest()
+        (directory / "stamps" / "ui-sdk-vendor.json").write_text(
+            '{"node_modules/@ui-sdk/react/docs/password-input.md": "' + digest + '"}\n'
+        )
+        result = self.scan(directory)
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_a_generic_api_key_outside_a_stamp_is_still_caught(self):
+        key = "".join(["q8Lm2Vx9", "Rt4Ws7Zn1", "Bc6Hj3Kd5", "Pf0Gy"])
+        result = self.scan(self.planted("config.json", '{"api_key": "' + key + '"}\n'))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("generic-api-key", result.stdout)
 
 
 if __name__ == "__main__":
