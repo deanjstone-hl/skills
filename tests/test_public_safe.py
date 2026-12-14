@@ -180,6 +180,16 @@ class ScrubScanTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("generic-api-key", result.stdout)
 
+    def test_a_versioned_module_specifier_is_not_an_email(self):
+        text = "Load https://ui-sdk.dev/" + "web@0/web@0" + ".js before the page.\n"
+        self.assertEqual(self.scan(self.planted("doc.md", text)).returncode, 0)
+
+    def test_a_real_looking_address_still_fails_as_personal_email(self):
+        address = "someone@" + ".".join(["mail", "invalid-tld-example", "org"])
+        result = self.scan(self.planted("contact.md", "Write to " + address + ".\n"))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("personal-email", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
