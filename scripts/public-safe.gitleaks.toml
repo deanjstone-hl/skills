@@ -95,7 +95,7 @@ description = "A 32 or 64 character hex id (account, zone, Access audience, poli
 regex = '''\b[0-9a-f]{64}\b|\b[0-9a-f]{32}\b|(?i:\b(?:database[_-]?id|d1[_-]?(?:database[_-]?)?id|account[_-]?id|zone[_-]?id|tunnel[_-]?id|access[_-]?(?:user[_-]?)?id|policy[_-]?id|aud|audience)\b)[^A-Za-z0-9\n]{1,8}[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b'''
 
 [[rules.allowlists]]
-description = "A content hash in a lock file (scripts/ci/release-scripts.lock, scripts/heavy-lock.lock, a package manager's lock): a checksum, not a Cloudflare id"
+description = "A content hash in a lock file (scripts/heavy-lock.lock, a package manager's lock): a checksum, not a Cloudflare id"
 paths = [
   '''\.lock$''',
   '''pnpm-lock\.yaml$''',

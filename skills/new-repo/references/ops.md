@@ -100,24 +100,11 @@ A hosted target (Cloudflare, Vercel) keeps `runs-on: ubuntu-latest` and passes i
 a repo secret (`gh secret set <NAME> --repo <owner>/<name>` is a secret write: the owner
 approves it, and the value never appears in the transcript).
 
-## 5. Release workflow
+## 5. No release workflow
 
-Versions are cut only on promotion, one tag per deployable unit. `.github/workflows/release.yml`:
+Do not add one. Versions and tags were retired ([argus-config/1504](https://github.com/deanjstone-hl/argus-config/issues/1504)): a promotion to `deploy` deploys and nothing else. No `release.yml`, no `.releaserc.json`, no semantic-release dependency and no `Test before release` job. What is live is the `deploy` head SHA, which the ops hub shows on the promotion card.
 
-- Trigger `push: branches: [deploy]` plus a manual `workflow_dispatch` for a failed run. Never
-  `workflow_run`: GitHub reports the default branch as the run's branch and semantic-release
-  silently dry-runs.
-- Job `Test before release (<what it ran>)`, then job `Release` with `needs:` it. Both run
-  only when `github.ref == 'refs/heads/deploy'`.
-- Nothing releasable (only `chore`, `docs`, `ci`, `test`, `refactor` commits): no test, no
-  version. Otherwise the test reuses `main`'s green full CI run of the exact promoted SHA, fails
-  on any red `main` run, and runs the full gate only if there is none.
-- semantic-release analyses, tags and publishes the GitHub Release. It commits nothing back,
-  because `deploy` is fast-forwarded from `main` and a commit made there would fork the
-  branches. `.releaserc.json` sets the `branches`.
-
-Reference implementations to copy from: `deanjstone/skills` (`.github/workflows/release.yml`,
-`.releaserc.json`, `scripts/ci/release-with-retry.sh`) and `atto1`'s `release.yml`.
+An older repo may still carry a `release.yml` from this guide; that is a removal ticket, not a pattern to copy.
 
 ## 6. Register the repo
 
@@ -132,7 +119,7 @@ Stage only the new files (never `.env.local`):
 
 ```bash
 git add .env.example deploy.sh .github/ README.md
-git commit -m "chore: wire production ops (secrets, deploy, release)"
+git commit -m "chore: wire production ops (secrets, deploy)"
 git pull --rebase && bash scripts/check.sh   # or the repo's check
 git push origin HEAD:main
 ```
@@ -146,7 +133,7 @@ Ops wired for <project>
   Supabase: <ref>.supabase.co | skipped | prepared, awaiting owner approval
   Secrets: items listed | skipped
   Deploy: deploy.sh + deploy.yml on push to deploy | skipped
-  Release: release.yml (Test before release, Release) | skipped
+  Release: none (versions and tags retired) | skipped
   Registered: deploy-repo list PR <url> | pending
 ```
 

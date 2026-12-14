@@ -8,7 +8,7 @@ Each step node is a `<g id="step-<flow>-<step>">`, the deep-link contract of [op
 |---|---|---|---|---|
 | [`architecture.html`](architecture.html) | Architecture | `skills` | `authored` `imported` `dir` `lock` `licenses` `scripts` `tests` `scrub` `consumers` | README.md, scripts/skills_lib.py, scripts/scrub-scan.sh, skills-lock.json layout, skills-config.json. |
 | [`import-update-flow.html`](import-update-flow.html) | Flow | `import` | `import` `commit` `edit` `refresh` `check` `status` `merge` `clean` `conflict` `again` | README.md (How imports stay updatable), scripts/import_skill.py, refresh_lock.py, update_skill.py, check_skills.py. |
-| [`build-deploy.html`](build-deploy.html) | Pipeline | `skillsrel` | `push` `check` `approve` `test` `release` `install` | .github/workflows/check.yml, release.yml, .releaserc.json, README.md (Settings and CI, Releases and the deploy branch) |
+| [`build-deploy.html`](build-deploy.html) | Pipeline | `skillsrel` | `push` `check` `approve` `test` `release` `install` | .github/workflows/check.yml, README.md (Settings and CI, Releases and the deploy branch). The `test` and `release` nodes show that a deploy push runs nothing: the Release workflow was removed ([config/1979](https://github.com/deanjstone-hl/config/issues/1979)). |
 
 ## Not drawn
 
