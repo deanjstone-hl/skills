@@ -38,21 +38,26 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Resolve reusable workflow source
-        id: workflow-source
+      - name: Check the tools source resolves to this workflow
+        id: tools-source
         env:
-          WORKFLOW_REF: ${{ github.workflow_ref }}
+          # job.workflow_* name the workflow file that defines this job. The github
+          # context's workflow_ref names the CALLER on a workflow_call, which fetched the
+          # caller repository and left scripts/scrub-scan.sh missing (skills/45).
+          TOOLS_REPO: ${{ job.workflow_repository }}
+          TOOLS_SHA: ${{ job.workflow_sha }}
         run: |
-          repo="${WORKFLOW_REF%%/.github/*}"
-          ref="${WORKFLOW_REF##*@}"
-          echo "repo=$repo" >> "$GITHUB_OUTPUT"
-          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          if [ -z "$TOOLS_REPO" ] || [ -z "$TOOLS_SHA" ]; then
+            echo "scrub-scan workflow: cannot resolve its own source (job.workflow_repository and job.workflow_sha must both be set); refusing to scan with the caller's scripts" >&2
+            exit 1
+          fi
+          echo "tools from $TOOLS_REPO at $TOOLS_SHA"
 
       - name: Checkout scrub-scan tools
         uses: actions/checkout@v4
         with:
-          repository: ${{ steps.workflow-source.outputs.repo }}
-          ref: ${{ steps.workflow-source.outputs.ref }}
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
           path: .scrub-gate-tools
           sparse-checkout: |
             scripts/scrub-scan.sh

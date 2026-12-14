@@ -31,10 +31,31 @@ class ReusableScanWorkflowTests(unittest.TestCase):
     def test_the_body_scan_workflow_is_callable(self):
         self.assertIn("workflow_call", triggers(yaml.safe_load(BODY_WORKFLOW.read_text())))
 
-    def test_both_resolve_their_tools_from_the_repository_that_hosts_them(self):
+    def test_both_check_out_their_own_source_not_the_caller(self):
+        # skills/45: github.workflow_ref names the CALLER on a workflow_call, so the tools
+        # checkout fetched the caller repo and scripts/scrub-scan.sh was missing. The job
+        # context's workflow_* properties name the workflow file that defines the job.
         for path in (SCAN_WORKFLOW, BODY_WORKFLOW):
             with self.subTest(workflow=path.name):
-                self.assertIn("github.workflow_ref", path.read_text())
+                text = path.read_text()
+                self.assertIn("${{ job.workflow_repository }}", text)
+                self.assertNotIn("github.workflow_ref", text)
+
+    def test_both_pin_their_tools_checkout_to_the_workflow_commit(self):
+        # A branch ref would fetch that branch's tip, not the commit that defined the job.
+        for path in (SCAN_WORKFLOW, BODY_WORKFLOW):
+            with self.subTest(workflow=path.name):
+                self.assertIn("${{ job.workflow_sha }}", path.read_text())
+
+    def test_both_fail_loudly_when_their_source_does_not_resolve(self):
+        # An empty repository input silently checks out the caller, which is the failure
+        # this workflow must never report as a scan result.
+        for path in (SCAN_WORKFLOW, BODY_WORKFLOW):
+            with self.subTest(workflow=path.name):
+                text = path.read_text()
+                self.assertIn("id: tools-source", text)
+                self.assertIn("cannot resolve its own source", text)
+                self.assertIn("exit 1", text)
 
     def test_each_stages_the_scripts_it_runs_from_this_repository(self):
         staged = {
@@ -72,7 +93,7 @@ class ReusableScanWorkflowTests(unittest.TestCase):
         self.assertNotRegex(text, r"eval\s|bash -c")
 
     def test_neither_workflow_hard_codes_a_private_repository(self):
-        # The workflows resolve their source from github.workflow_ref, so no private repo is baked in.
+        # The workflows resolve their source from the job context, so no private repo is baked in.
         # Example comments may name this public repo; private source repos must not appear.
         for path in (SCAN_WORKFLOW, BODY_WORKFLOW):
             text = path.read_text()
