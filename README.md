@@ -71,6 +71,8 @@ This repo is the temporary home for the reusable scrub-scan workflows so public 
 - [`.github/workflows/scrub-scan.yml`](.github/workflows/scrub-scan.yml) (`workflow_call`): scans a caller's tree with gitleaks and the shared rules. Inputs: optional `config`, `mode` (`head` default).
 - [`.github/workflows/scrub-body-scan.yml`](.github/workflows/scrub-body-scan.yml) (`workflow_call`): post-time backstop that scans issue/PR/comment bodies. Inputs: optional `config`, `alert_user`, `flag_label`.
 
+Both resolve their own scripts from `job.workflow_repository` and `job.workflow_sha` — the workflow file that defines the job — never from the caller, and they fail with a named error rather than fall back to the caller's repository. `github.workflow_ref` names the *caller* on a `workflow_call`, so it cannot be used for this ([skills/45](https://github.com/deanjstone-hl/skills/issues/45)).
+
 Caller example (scrub scan):
 
 ```yaml
