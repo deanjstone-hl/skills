@@ -69,9 +69,11 @@ to it; and self-hosted runners "should almost never be used for public repositor
 - a workflow a pull request starts (`check.yml`) uses no secret but the read-only `GITHUB_TOKEN`;
 - no workflow holds `BWS_ACCESS_TOKEN`.
 
-`release.yml` runs only on a push to `deploy` or a manual dispatch, and holds the write-scoped
-`GITHUB_TOKEN` for semantic-release. The flip sets the fork pull-request approval policy to
-`all_external_contributors`, so a maintainer approves every first run from a fork.
+No workflow in this repo writes with `GITHUB_TOKEN`: `check.yml` is the only one, it runs on a
+push or a pull request, and it reads only. The `Release` workflow and its write-scoped token were
+removed ([config/1979](https://github.com/deanjstone-hl/config/issues/1979)). The flip sets the
+fork pull-request approval policy to `all_external_contributors`, so a maintainer approves every
+first run from a fork.
 
 ## The scrub scan
 

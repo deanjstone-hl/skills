@@ -3,7 +3,7 @@ name: new-repo
 description: >
   Create a new repo end to end: scaffold (or split out of a monorepo), tooling, Claude project
   files, colour scheme, initial commit, then the GitHub side (CI, PR template, labels, trunk
-  readiness) and the production ops (secrets, Supabase, promotion-based deploy and release).
+  readiness) and the production ops (secrets, Supabase, promotion-based deploy).
   Use for "new project", "new repo", "create project", "bootstrap project", "scaffold
   project", "start a new <X> project", "set up github for <project>", "add CI to <project>",
   "wire github", "set up project fully", "production setup", "wire Supabase".
@@ -17,7 +17,7 @@ Phases, run in order; stop after the phase the user asked for.
 |---|---|---|
 | 1. Scaffold | Directory under `~/repos/<name>`, stack, tooling, Claude project files, initial commit | Steps below |
 | 2. GitHub | Repo, CI that runs the local check, PR template, labels, trunk readiness | `references/github.md` |
-| 3. Ops | Secrets, Supabase, deploy script, `deploy`-branch workflows, release workflow | `references/ops.md` |
+| 3. Ops | Secrets, Supabase, deploy script, `deploy`-branch workflows | `references/ops.md` |
 
 "Add CI to <project>" or "wire github" on an existing repo starts at phase 2; "set up
 project fully" on a scaffolded repo starts at phase 3. Secrets are their own skill
@@ -475,5 +475,5 @@ New-repo (see the references):
 - [ ] README covers setup, commands, config and env, deploy and public behaviour (updated in the same push as any change to them)
 - [ ] CI runs the local check on every push to `main`; `scripts/trunk-readiness.sh` passes, output kept for the Resolution
 - [ ] Repo added to the deploy-repo list in the instruction files, and to the ops-hub, if it deploys
-- [ ] `release.yml` on push to `deploy` with `Test before release (<what it ran>)` then `Release`
+- [ ] No `release.yml`, `.releaserc.json` or release step: versions and tags are retired (`references/ops.md`)
 - [ ] Secrets set up through `secrets-setup` (separate skill, if needed)

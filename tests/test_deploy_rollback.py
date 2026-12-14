@@ -4,8 +4,9 @@ The ops hub's Roll back card dispatches every workflow that ran on a push to `de
 release workflow (`release*.yml`), at a release tag. A workflow that runs on a push to `deploy` must
 therefore take that dispatch and pass the tag to its checkout guard, as ops-hub's `deploy.yml` does.
 
-This repo has no such workflow today: `release.yml` is the only one on a push to `deploy`, and
-nothing is installed from the repo yet (argus-config#1225). The tests fail the moment one is added
+This repo has no such workflow today: nothing runs on a push to `deploy` (the `Release`
+workflow was removed, config#1979) and nothing is installed from the repo yet
+(argus-config#1225). The tests fail the moment one is added
 without the wiring, so the rollback card is not silently useless for it.
 """
 

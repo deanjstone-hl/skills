@@ -22,7 +22,7 @@ licenses/             upstream licence texts
 docs/                 public-cutover.md: where private values live, CI safety, the scrub scan, the public-flip runbook
 .env.example          Secrets Manager key names for private values, no values (`.env` is gitignored)
 .gitleaks.toml        the scrub rules behind scripts/scrub-scan.sh
-scripts/              check.sh, import_skill.py, refresh_lock.py, check_skills.py, skills_lib.py, release-needed.sh, scrub-scan.sh, owner-steps/28.sh (the in-place public flip, owner-run), ci/ (release-with-retry.sh, release-proof.sh, release-scripts-check.sh, release-scripts.lock: vendored from argus-config, synced and never edited here; the check fails CI on a hand-edited copy)
+scripts/              check.sh, import_skill.py, refresh_lock.py, check_skills.py, skills_lib.py, scrub-scan.sh, owner-steps/28.sh (the in-place public flip, owner-run)
 tests/                unittest tests for the scripts
 ```
 
@@ -60,7 +60,7 @@ python3 scripts/update_skill.py resolve <skill>                      # after fix
 ## Settings and CI
 
 - **`skills-config.json`**: `privacyCheck` controls the private-marker screen (the `PRIVATE_MARKERS` list in `scripts/skills_lib.py`: personal paths, hostnames, internal repo names). It is **off here**: the skills cite the owner's private repos and vault paths on purpose, and the screen would fail 60 times. The value gate is `scripts/scrub-scan.sh`. Force the marker screen for one run with `python3 scripts/check_skills.py --privacy` (or `--no-privacy`); with no config file it defaults to on.
-- **Runners**: every job in `check.yml` and `release.yml` runs on `ubuntu-latest`. The repo is public, so no job reads `vars.CI_RUNS_ON`, selects a self-hosted runner or homelab runner, or branches on `runner.environment`; `tests/test_public_safe.py` fails on each, and on `pull_request_target` or a secret beyond the read-only `GITHUB_TOKEN` in `check.yml`. `bash scripts/trunk-readiness.sh deanjstone/skills` (argus-config) checks the same rule.
+- **Runners**: every job in `check.yml` runs on `ubuntu-latest`. The repo is public, so no job reads `vars.CI_RUNS_ON`, selects a self-hosted runner or homelab runner, or branches on `runner.environment`; `tests/test_public_safe.py` fails on each, and on `pull_request_target` or a secret beyond the read-only `GITHUB_TOKEN` in `check.yml`. `bash scripts/trunk-readiness.sh deanjstone/skills` (argus-config) checks the same rule.
 - **README guard**: [`readme-guard.yml`](.github/workflows/readme-guard.yml) (logic in [`.github/scripts/readme-guard.sh`](.github/scripts/readme-guard.sh), vendored from [argus-config/1147](https://github.com/deanjstone/argus-config/issues/1147)) runs on every push to `main`, always on `ubuntu-latest` (no `CI_RUNS_ON`: it is seconds of work and needs no homelab path). It fails a push that changes `package.json` scripts or `bin`, a workflow, a deploy or install script, an env template or a CLI entry point without touching a README, unless a commit message carries `README: not needed because <reason>`. Change the script in argus-config and re-copy it; do not edit it here.
 - **Scrub scan**: [`scrub.yml`](.github/workflows/scrub.yml) calls the reusable scan gate hosted here. The rules are `scripts/public-safe.gitleaks.toml` (shared) and `.gitleaks.toml` (repo allowlists). `bash scripts/scrub-scan.sh` runs the same scan locally.
 
@@ -87,13 +87,11 @@ Branch + PR: work on a branch off `origin/main` in your own worktree, push small
 
 ## Releases and the `deploy` branch
 
-- A merge to `main` runs the check and releases nothing.
+- A merge to `main` runs the check. Nothing is deployed or released from it.
 - `deploy` is only ever fast-forwarded to a commit already on `main`, on the owner's approval of a promotion. It is never force-pushed or deleted.
-- A push to `deploy` runs `.github/workflows/release.yml`: job `Test before release (unit tests, skill check)`, then `Release` (`needs:` it). The test job starts with `scripts/release-needed.sh`, which looks at the commits since the last `v*` tag: with no `feat`, `fix`, `perf`, `revert` or breaking change, the run ends green with no test and no version. Otherwise it runs `bash scripts/check.sh` on the promoted SHA, then semantic-release tags a version and publishes a GitHub Release (`feat` is minor, `fix` and `perf` are patch, a breaking change is major). `deploy` is the only release branch in `.releaserc.json`, so versions are plain `vX.Y.Z`; the first promotion with a releasable commit is `v1.0.0`. The workflow's concurrency group is `release`.
-- The github plugin's `successComment`, `failComment` and `releasedLabels` are off: commit subjects cite `#N` refs that can point at issues in other repos, and the plugin's success step turns the Release job red after the tag is cut when it cannot resolve them.
-- The `deploy` branch does not exist yet. The ops hub creates it on the first promotion.
-- Nothing is installed on any machine yet: how machines consume a release is undecided (deanjstone/argus-config#1225).
-- Rollback: the ops hub's Roll back card dispatches the deploy workflows (every workflow on a push to `deploy` except `release*.yml`) at a release tag. This repo has none, so there is nothing to dispatch yet. `tests/test_deploy_rollback.py` fails if one is added without ops-hub's rollback wiring: a `workflow_dispatch` trigger, a job `if:` that allows `refs/tags/v*`, `DEPLOY_ROLLBACK_TAG` set from the tag, and a `scripts/require-deploy-checkout.sh` that accepts it (deanjstone/argus#1179).
+- No workflow runs on a push to `deploy`: the `Release` workflow, `.releaserc.json`, `scripts/release-needed.sh` and the vendored release scripts in `scripts/ci/` were removed ([config/1979](https://github.com/deanjstone-hl/config/issues/1979)) once the deploy rules retired the release step ([argus-config/1504](https://github.com/deanjstone-hl/argus-config/issues/1504)). A promotion cuts no version and no tag; what is live is the `deploy` head SHA, shown on the ops-hub promotion card. The versions already tagged stay as they are.
+- Nothing is installed on any machine yet: how machines consume the repo is undecided (deanjstone/argus-config#1225).
+- Rollback: the ops hub's Roll back card dispatches the workflows that ran on a push to `deploy`. This repo has none, so there is nothing to dispatch. `tests/test_deploy_rollback.py` fails if one is added without ops-hub's rollback wiring: a `workflow_dispatch` trigger, a job `if:` that allows `refs/tags/v*`, `DEPLOY_ROLLBACK_TAG` set from the tag, and a `scripts/require-deploy-checkout.sh` that accepts it (deanjstone/argus#1179).
 
 ## Licence
 

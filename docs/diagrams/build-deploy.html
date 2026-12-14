@@ -61,11 +61,11 @@
   <div class="frame">
     <p class="eyebrow">Pipeline</p>
     <h1>skills build and deploy</h1>
-    <p class="lede">A merge to main checks and releases nothing. A promotion to deploy runs a pre-check, tests, then tags a release.</p>
+    <p class="lede">A merge to main checks the repo. A promotion to deploy runs no workflow: there is no release step.</p>
     <div class="scroll">
     <svg viewBox="0 0 360 668" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="skillsrel-title skillsrel-desc">
       <title id="skillsrel-title">skills build and deploy</title>
-      <desc id="skillsrel-desc">A trunk push to main runs the Check workflow on a GitHub-hosted runner: the release-scripts lock check, then scripts/check.sh. The owner's Approve fast-forwards deploy to a main SHA. That push starts Release: a test job first runs release-needed.sh and, only if a feat, fix, perf, revert or breaking commit is pending, the same check. The release job then tags a plain version with semantic-release and publishes a GitHub Release. Nothing is installed on any machine from it yet.</desc>
+      <desc id="skillsrel-desc">A trunk push to main runs the Check workflow on a GitHub-hosted runner: scripts/check.sh. The owner's Approve fast-forwards deploy to a main SHA. That push runs no workflow and cuts no version or tag: the Release workflow was removed (deanjstone-hl/config#1979). Nothing is installed on any machine from this repo yet.</desc>
       <defs>
         <marker id="skillsrel-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="head-soft" points="0 0, 8 3, 0 6"/></marker>
         <marker id="skillsrel-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="head-teal" points="0 0, 8 3, 0 6"/></marker>
@@ -83,7 +83,7 @@
 <g id="step-skillsrel-check" class="step">
 <rect class="node focal" x="8" y="96" width="344" height="48" rx="6"/>
 <text class="name" x="180" y="117">Check workflow</text>
-<text class="sub" x="180" y="132">scripts lock, unit tests, check_skills.py</text>
+<text class="sub" x="180" y="132">unit tests, check_skills.py</text>
 </g>
 <g id="step-skillsrel-approve" class="step">
 <rect class="node" x="8" y="168" width="344" height="48" rx="6"/>
@@ -92,30 +92,30 @@
 </g>
 <g id="step-skillsrel-test" class="step">
 <rect class="node" x="8" y="240" width="344" height="48" rx="6"/>
-<text class="name" x="180" y="261">Pre-check, then test</text>
-<text class="sub" x="180" y="276">release-needed.sh; check.sh if releasable</text>
+<text class="name" x="180" y="261">Promotion</text>
+<text class="sub" x="180" y="276">no workflow on a deploy push (config#1979)</text>
 </g>
 <g id="step-skillsrel-release" class="step">
 <rect class="node" x="8" y="312" width="344" height="48" rx="6"/>
-<text class="name" x="180" y="333">Release</text>
-<text class="sub" x="180" y="348">semantic-release vX.Y.Z, GitHub Release</text>
+<text class="name" x="180" y="333">Version</text>
+<text class="sub" x="180" y="348">none: no release.yml, no tag</text>
 </g>
 <g id="step-skillsrel-install" class="step">
 <rect class="node ext" x="8" y="384" width="344" height="48" rx="6"/>
 <text class="name" x="180" y="405">Install on machines</text>
 <text class="sub" x="180" y="420">undecided (argus-config#1225)</text>
 </g>
-<text class="note" x="8" y="474">Nothing releasable since the last v* tag (only chore,</text>
-<text class="note" x="8" y="488">docs, ci, test, refactor): the run ends green with no</text>
-<text class="note" x="8" y="502">test and no version.</text>
+<text class="note" x="8" y="474">The Release workflow, .releaserc.json and the</text>
+<text class="note" x="8" y="488">vendored release scripts are gone, so a deploy push</text>
+<text class="note" x="8" y="502">starts nothing (deanjstone-hl/config#1979).</text>
 <text class="note" x="8" y="520">Every job runs on ubuntu-latest only. The repo is</text>
 <text class="note" x="8" y="534">public, so a fork's PR runs Check: no self-hosted</text>
 <text class="note" x="8" y="548">runner, no runner variable, no secret beyond the read-</text>
 <text class="note" x="8" y="562">only token (tests/test_public_safe.py).</text>
-<text class="note" x="8" y="580">The release scripts in scripts/ci are vendored from</text>
-<text class="note" x="8" y="594">argus-config and checked against a lock. No rollback</text>
-<text class="note" x="8" y="608">workflow exists yet, so the hub's Roll back card has</text>
-<text class="note" x="8" y="622">nothing to dispatch.</text>
+<text class="note" x="8" y="580">What is live is the deploy head SHA on the ops-hub</text>
+<text class="note" x="8" y="594">promotion card. No workflow runs on a deploy push,</text>
+<text class="note" x="8" y="608">so the hub's Roll back card has nothing to dispatch</text>
+<text class="note" x="8" y="622">for this repo.</text>
 <rect class="node " x="8" y="646" width="14" height="10" rx="2"/>
 <text class="key" x="28" y="655">Step</text>
 <rect class="node focal" x="62.8" y="646" width="14" height="10" rx="2"/>
@@ -126,7 +126,7 @@
 <text class="key" x="228.4" y="655">Flow</text>
     </svg>
     </div>
-    <p class="src">Sources: <code>.github/workflows/check.yml</code>, <code>release.yml</code>, <code>.releaserc.json</code>, <code>README.md</code> (Settings and CI, Releases and the deploy branch). The generic promotion path is the ops hub card; see argus-config docs.</p>
+    <p class="src">Sources: <code>.github/workflows/check.yml</code>, <code>README.md</code> (Settings and CI, Releases and the deploy branch). The generic promotion path is the ops hub card; see argus-config docs.</p>
   </div>
 </body>
 </html>
