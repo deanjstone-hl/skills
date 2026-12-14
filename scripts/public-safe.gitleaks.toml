@@ -29,6 +29,10 @@ regexes = [
 ]
 
 [[rules.allowlists]]
+description = "A versioned module or URL specifier (web@0.js in /web@0/web@0.js, pkg@1.2 style) is not an email: the last label is a file extension, never a TLD"
+regexes = ['''[a-z][a-z0-9-]*@[0-9][0-9.]*\.(?:js|mjs|cjs|css|json|ts)\b''']
+
+[[rules.allowlists]]
 description = "A systemd unit instance name (loop-wake@homelab.timer) is not an email: the last label is a unit type, never a TLD"
 regexes = ['''^[^@]+@[A-Za-z0-9.-]+\.(?:service|timer|socket|path|mount|automount|target|slice|scope|swap)$''']
 
