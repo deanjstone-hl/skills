@@ -301,28 +301,6 @@ link. They just never stand in for the name.
 - **Concurrency:** other sessions may be working unblocked tickets of the same map at
   the same time. Re-read the map body immediately before rewriting it [WF].
 
-## 11. The plans mirror
-
-Every map is mirrored to `myargus.cc/plans/wayfinder-<repo>-<map#>` [WF, "Mirror to plans"], argus-config#884. It is a **read-only view**: GitHub stays canonical, and ticking a step on the plan page comments on nothing and closes nothing.
-
-`wayfinder/scripts/mirror-map.sh <owner/repo> <map#>` does it. It reads the map and its sub-issues (§6), builds the plan, and hands it to the `impl-plan` skill's `publish.sh` (agent-engine `POST /plans`).
-
-| Map element | Plan step |
-|---|---|
-| `## Destination` | pre-done step "Destination" |
-| open, assigned (claimed) | checkable step, `Claimed` |
-| open, unassigned, no open blocker (frontier) | checkable step, `Frontier` |
-| open with an open blocker | checkable step, `Blocked` |
-| closed ticket | pre-done step; note is the `## Decisions so far` gist, else the close date |
-
-Facts that shape it:
-
-- **Slug.** `wayfinder-<repo>-<map#>`, the repo folded to `a-z0-9` and hyphens. The same slug republishes in place and keeps ticked steps.
-- **Sanitiser.** The plans page keeps only a small HTML set and no images or embeds [MEM:fact_myargus_plans_page_limits], so step content is `<p>`, `<strong>` and `<a>`, with titles escaped.
-- **Blocked** counts open blockers only (§5): a ticket whose blockers are all closed is frontier.
-- **Fallback.** The script prints publish.sh's one line. `fallback <reason>: <detail>` (`no-token`, `unreachable`, `unauthorized`, ...) exits 0, so the closeout reports it and continues.
-- **Republish points.** After charting, and after each ticket's closeout (§8).
-
 ## Out of scope
 
 - **Doing any of it.** Charting, claiming, wiring, resolving and closing are
