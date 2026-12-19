@@ -16,6 +16,8 @@ RETIRED = {
     "issues skill": r"`issues` skill|\bthe `issues`",
     "launch-claude": r"\blaunch-claude\b",
     "variant": r"`variant`",
+    "impl-plan": r"impl-plan",
+    "wayfinder plans mirror": r"mirror-map|Mirror to plans|myargus\.cc/plans",
 }
 
 
@@ -30,6 +32,14 @@ class RetiredReferences(unittest.TestCase):
                     if re.search(pattern, line):
                         hits.append(f"{path.relative_to(ROOT)}:{number} names retired '{name}'")
         self.assertEqual(hits, [], "\n".join(hits))
+
+    def test_no_retired_plan_mirror_files(self):
+        retired_paths = [
+            ROOT / "skills" / "impl-plan",
+            ROOT / "skills" / "wayfinder" / "scripts" / "mirror-map.sh",
+        ]
+        present = [str(path.relative_to(ROOT)) for path in retired_paths if path.exists()]
+        self.assertEqual(present, [])
 
 
 if __name__ == "__main__":

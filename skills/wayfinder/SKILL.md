@@ -80,16 +80,6 @@ Blocking uses the tracker's **native** dependency relationship: essential becaus
 
 The answer isn't part of the body; it's recorded on resolution (see [Work through the map](#work-through-the-map)). Assets created while resolving a ticket are linked from the issue, not pasted in.
 
-## Mirror to plans
-
-Every map is mirrored to `myargus.cc/plans/wayfinder-<repo>-<map#>` as a read-only checklist: destination, claimed, frontier and blocked tickets, closed tickets with their Decisions-so-far gist. GitHub stays canonical; ticking a step on the plan page never touches a ticket.
-
-```bash
-bash ~/.claude/skills/wayfinder/scripts/mirror-map.sh <owner/repo> <map-number>
-```
-
-It rebuilds the plan from GitHub and publishes it through the `impl-plan` skill's `publish.sh`; republishing the same slug updates the plan in place and keeps its ticked steps. It prints one line: `published <url> created|republished`, or `fallback <reason>: <detail>` (for example `no-token` when the plans token is unavailable). A fallback exits 0. Put the line in your closing report and carry on: the mirror is a convenience, so a fallback never blocks charting or closeout.
-
 ## Ticket Types
 
 Every ticket is either **HITL** (human in the loop, worked _with_ a human who speaks for themselves) or **AFK**, driven by the agent alone. A HITL ticket only resolves through that live exchange; the agent never stands in for the human's side of it (a grilling agent that answers its own questions has broken this).
@@ -135,8 +125,7 @@ Invoked with a loose idea, by the user or by an agent.
 3. **Create the map** (label `wayfinder:map`, plus the filing wave (your choice of `wave:w1`, `wave:w2` or `wave:later` with a one-line reason in the body; default `wave:later`, `wave:w1` in argus-config) and one `mode:*` label, `mode:afk` or `mode:hitl`, on the map and on every ticket, and one `type:` label on every `wayfinder:task` ticket, none on the map, grilling, research or prototype tickets — see `wayfinder-mechanics` §7): Destination and Notes filled in, Decisions-so-far empty, the fog sketched into **Not yet specified**.
 4. **Create the tickets you can specify now** as child issues of the map, then wire blocking edges in a **second pass** (issues need ids before they can reference each other). Write cross-references in that pass too, with real ids: a placeholder `#<n>` auto-links to an unrelated issue. Wiring sorts them into the frontier and the blocked; everything you can't yet specify stays in the fog: the **Not yet specified** section.
 5. **Fire the research subagents.** For each `research` ticket you just created, spin up a subagent with a fresh context window that calls the Skill tool with "research" to resolve it in parallel, capturing its findings on a throwaway `research/<name>` branch with a context pointer from the ticket. Push the branch but open no PR: it is never merged.
-6. **Mirror the map** (see [Mirror to plans](#mirror-to-plans)) and report the printed line.
-7. Stop: charting is one session's work; it hand-resolves nothing.
+6. Stop: charting is one session's work; it hand-resolves nothing.
 
 ### Work through the map
 
@@ -147,6 +136,5 @@ Invoked, by the user or by an agent, with a map (URL or number). A ticket is **o
 3. Resolve it as the type its `wayfinder:<type>` label names (see [Ticket Types](#ticket-types)). Read the label, not just the body: the body never states the type. **Zoom as needed**: fetch the full body of any related or closed ticket on demand; call the Skill tool for whichever skills the `## Notes` block names. If in doubt, call the Skill tool twice, for "grilling" and "domain-modeling".
 4. Record the resolution: post the answer as a **resolution comment**, **close** the issue, and **append a context pointer** to the map's Decisions-so-far.
 5. Add newly-surfaced tickets (create-then-wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals that a ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update or delete those tickets.
-6. **Republish the mirror** (see [Mirror to plans](#mirror-to-plans)) once steps 4 and 5 have landed, so the plan shows the closed ticket and any new ones; report the printed line.
 
 The user may run unblocked tickets in parallel, so expect other sessions to be editing the tracker concurrently.
